@@ -2,7 +2,7 @@
 
 A working prototype that helps banks identify governance gaps in their AI agents ahead of OSFI Guideline E-23.
 
-**[Live demo →](https://YOUR-VERCEL-URL.vercel.app)** *(update this link after deploying)*
+**[Live demo →](https://model-gov.vercel.app/)** 
 
 ---
 
