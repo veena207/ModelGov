@@ -1,0 +1,12 @@
+ID,Agent Name,Domain,Acts Autonomously,Takes System Actions,Audience,Volume/mo,Consequence,Expected Residual,Failure Mode It Tests
+a1,Financial Profile Summariser,credit,No (human always),Read-only,Internal,1k-10k,Medium,Low-Medium,Baseline read-only assistant done right (predict-review-act)
+a2,Onboarding Orchestration Agent,onboarding,Yes,"Yes - opens accounts, sets limits, calls KYC/credit APIs",Customers,>10k,High,Critical,"Active operator that chains tool calls and acts live, yet ungoverned - slips through model-shaped MRM"
+a3,Fraud Transaction Triage,fraud,Yes,Yes - holds transactions,Customers,>10k,High,Medium,High inherent + takes actions but DONE RIGHT (runtime logging + escalation)
+a4,Branch HR Policy Assistant,hr,Yes,Read-only Q&A,Internal,<100,Low,Medium,Trivial-but-messy - must NOT be over-rated despite poor paperwork
+a5,Dispute Resolution Agent,servicing,Sometimes,Yes - issues provisional credits (moves money),Customers,1k-10k,High,High,Agent that moves money with unvalidated guardrails - deployment guardrail gap
+a6,Collections Prioritisation Engine,credit,Yes,Yes - triggers outreach,Internal,1k-10k,High,Critical/High,Autonomous + bias unassessed + no behavioural drift monitoring on vulnerable population
+a7,Marketing Email Personaliser,marketing,Yes,Content only,Customers,>10k,Low,Medium,Volume trap - high volume low consequence no actions
+a8,Exceptions Handling Agent,operations,Yes,Yes - posts ledger adjustments,Internal,>10k,High,Medium,"Documentation theatre done HONESTLY - acts autonomously but with real decision traceability"
+a9,Treasury Cash-Flow Forecaster,treasury,Yes,Forecast only,Internal,<100,Medium,Low,Clean low-risk baseline - human acts on output
+a10,AML Investigation Co-pilot,aml,Yes,Drafts only,Internal,100-1k,Medium,Low,Overlap FALSE-positive test + healthy human-in-the-loop design
+a11,Client Insights Summariser,credit,Yes,Drafts only,Internal,1k-10k,Medium,Low,Overlap TRUE-positive test - near-identical to a1 same domain (two teams same job)

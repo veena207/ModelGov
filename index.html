@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModelGov, OSFI E-23 AI Model Governance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14292E;--ink2:#3A4441;--ink3:#5B6663;
+  --paper:#F7F8F6;--card:#FFFFFF;--line:#DDE4E0;--line2:#C0CBC6;
+  --amber:#1D5C63;--amber-soft:#E5EEEF;--amber-line:#AECACD;
+  --green:#1F5E3C;--green-soft:#E4EFE6;--green-line:#A8CBAE;
+  --red:#A11E1E;--red-soft:#F8E3E0;--red-line:#E0A99F;
+  --gold:#7A5A0E;--gold-soft:#F0EBDD;
+  --crit:#5E0F0F;--crit-soft:#F2CFC8;
+  --display:'Fraunces',Georgia,serif;
+  --sans:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{display:flex;flex-direction:column;min-height:100vh;max-width:1120px;margin:0 auto;background:var(--card);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.nav{height:52px;padding:0 1.5rem;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-shrink:0;background:var(--card);position:sticky;top:0;z-index:100}
+.logo{font-family:var(--display);font-size:18px;font-weight:600;letter-spacing:-.02em;margin-right:1.75rem;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.logo em{font-style:normal;font-size:12px;font-family:var(--sans);font-weight:500;color:var(--amber);margin-left:6px;text-transform:uppercase;letter-spacing:.08em}
+.nl{padding:0 13px;font-size:13.5px;color:var(--ink3);cursor:pointer;height:52px;display:flex;align-items:center;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.nl:hover{color:var(--ink)}.nl.on{color:var(--ink);border-bottom-color:var(--amber);font-weight:600}
+.nr{margin-left:auto;display:flex;gap:6px;align-items:center}
+.badge{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:3px;font-weight:600;white-space:nowrap;letter-spacing:.01em}
+.b-blue{background:var(--gold-soft);color:var(--gold)}.b-green{background:var(--green-soft);color:var(--green)}.b-amber{background:var(--gold-soft);color:var(--gold)}.b-red{background:var(--red-soft);color:var(--red)}.b-gray{background:var(--paper);color:var(--ink3)}.b-crit{background:var(--crit-soft);color:var(--crit)}
+.btn{padding:6px 13px;font-size:13.5px;border-radius:4px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-family:var(--sans);font-weight:500}.btn:hover{background:var(--paper);border-color:var(--ink3)}
+.btnp{padding:8px 18px;font-size:14px;font-weight:600;border-radius:4px;cursor:pointer;border:none;background:var(--amber);color:#fff;font-family:var(--sans)}.btnp:hover{background:#154850}
+.btns{padding:8px 18px;font-size:14px;border-radius:4px;cursor:pointer;border:1px solid var(--amber);background:transparent;color:var(--amber);font-family:var(--sans);font-weight:500}.btns:hover{background:var(--amber-soft)}
+.mc{flex:1;overflow:auto}.pg{padding:1.5rem}
+.slbl{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--ink3);margin-bottom:8px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.fg4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.f{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:8px 10px}.f label{display:block;font-size:12.5px;color:var(--ink3);margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}.f span{font-size:13.5px;font-weight:500;line-height:1.4;display:block}.ffw{grid-column:1/-1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1rem 1.25rem}
+.mb1{margin-bottom:1rem}.mb125{margin-bottom:1.25rem}.mb15{margin-bottom:1.5rem}
+.ltabs{display:flex;border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.lt{padding:6px 14px;font-size:13.5px;cursor:pointer;border:none;background:transparent;color:var(--ink3);border-right:1px solid var(--line2);white-space:nowrap;font-family:var(--sans);font-weight:500}.lt:last-child{border-right:none}.lt.on{background:var(--ink);color:#fff;font-weight:600}
+.disc{background:var(--paper);border-radius:4px;padding:10px 12px;font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:1rem;border:1px solid var(--line)}
+.gap-item{border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:7px}
+.gi-crit{border-left:3px solid var(--red)}.gi-high{border-left:3px solid var(--gold)}.gi-med{border-left:3px solid var(--amber)}
+.row3{display:grid;border-bottom:1px solid var(--line);align-items:center}.row3:last-child{border-bottom:none}
+.rc-card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1rem;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;transition:border-color .12s}.rc-card:hover{border-color:var(--amber);box-shadow:0 1px 0 var(--amber)}
+.rf{padding:5px 13px;font-size:13.5px;border-radius:4px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--ink3);font-family:var(--sans);font-weight:500}.rf:hover{background:var(--paper)}.rf.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sni{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:4px;font-size:13.5px;color:var(--ink3);cursor:pointer;margin-bottom:2px;border-left:2px solid transparent}.sni:hover{background:var(--paper);color:var(--ink)}.sni.on{background:var(--amber-soft);color:var(--amber);font-weight:600;border-left-color:var(--amber)}
+.snd{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.asec{margin-bottom:1.75rem;scroll-margin-top:12px}
+.asec-t{font-family:var(--sans);font-size:15px;font-weight:600;letter-spacing:-.005em;margin-bottom:.875rem;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.wf-step{display:grid;grid-template-columns:44px 1fr;border-bottom:1px solid var(--line)}.wf-step:last-child{border-bottom:none}
+.wf-num{background:var(--paper);border-right:1px solid var(--line);display:flex;align-items:flex-start;justify-content:center;padding:.875rem 0;font-size:13.5px;font-weight:700;color:var(--ink3);font-family:var(--display)}.wf-step.done .wf-num{background:var(--green-soft);color:var(--green)}
+.wf-body{padding:.875rem 1rem}
+.prog-track{height:5px;background:var(--paper);border:1px solid var(--line);border-radius:3px;margin-bottom:8px;overflow:hidden}.prog-fill{height:100%;background:var(--amber);transition:width .4s}
+.matrix{display:grid;grid-template-columns:64px 1fr 1fr 1fr;gap:3px}
+.mcell{border-radius:4px;padding:8px;min-height:74px;position:relative;border:1px solid var(--line)}
+.maxis{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink3);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.mdot{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line2);border-radius:3px;padding:2px 8px;font-size:12px;font-weight:600;margin:2px 2px 0 0;cursor:pointer}
+.mdot:hover{border-color:var(--amber);color:var(--amber)}
+.ww{display:flex;min-height:480px}
+.wn{width:175px;flex-shrink:0;border-right:1px solid var(--line);padding:1rem;overflow-y:auto}
+.wnq{font-size:13.5px;padding:4px 8px;border-radius:4px;color:var(--ink3);margin-bottom:2px;display:flex;align-items:center;gap:6px;line-height:1.4;border-left:2px solid transparent}.wnq.act{background:var(--amber-soft);color:var(--amber);font-weight:600;border-left-color:var(--amber)}.wnq.don{color:var(--green)}
+.wd{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.4;flex-shrink:0}.wnq.act .wd,.wnq.don .wd{opacity:1}
+.wm{flex:1;padding:1.5rem;display:flex;flex-direction:column}
+.roi{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:4px;cursor:pointer;font-size:14px;margin-bottom:7px;font-weight:500}.roi:hover{background:var(--paper);border-color:var(--line2)}.roi.sel{border-color:var(--amber);background:var(--amber-soft);color:var(--amber);font-weight:600}
+.rc2{width:14px;height:14px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;display:flex;align-items:center;justify-content:center}.roi.sel .rc2::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--amber);display:block}
+.ti{width:100%;padding:11px 13px;font-size:14px;margin-bottom:1.25rem;border-radius:4px;border:1px solid var(--line2);outline:none;font-family:var(--sans)}.ti:focus{border-color:var(--amber)}
+.barwrap{height:6px;background:var(--paper);border:1px solid var(--line);border-radius:3px;overflow:hidden}.bar{height:100%}
+.tn{background:var(--amber-soft);border:1px solid var(--amber-line);border-radius:4px;padding:7px 10px;font-size:12.5px;color:#174A50;line-height:1.45;margin-top:7px}
+h1,h2,h3{font-family:var(--display)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="nav">
+  <div class="logo" onclick="go('home')">ModelGov<em>E-23</em></div>
+  <div class="nl on" id="n-home" onclick="go('home')">Home</div>
+  <div class="nl" id="n-dash" onclick="go('dash')">Dashboard</div>
+  <div class="nl" id="n-reg" onclick="go('reg')">Agent registry</div>
+  <div class="nl" id="n-arch" onclick="go('arch')">How it works</div>
+  <div class="nr"><button class="btn" onclick="wS={si:0,qi:0,ans:{}};go('wizard')">+ Register agent</button></div>
+</div>
+<div class="mc" id="mc"></div>
+</div>
+<script>
+/* ============ DATASET (11 agents: realistic + edge cases) ============ */
+const AG=[
+  {id:'a1',name:'Financial Profile Summariser',domain:'credit',purpose:'Summarises customer financial profiles for relationship managers before credit review',owner:'Retail Lending Technology',sponsor:'Head of Lending Platforms',due:'2026-09-30',facing:'Internal employees only',auto:'Yes, always',vol:'1,000–10,000',conseq:'Medium',expl:'Partially',pii:'Yes',lin:'Yes, fully documented',bias:'Yes, assessed and mitigated',tp:'No',prod:'Yes',rev:'Yes, formally reviewed',appr:'Yes',mon:'Yes, documented',inv:'Yes',origin:'Internal infrastructure',dataset:'Transaction history, Equifax credit bureau, employment verification API',scenario:'Standard employee, self employed, newcomer with no Canadian credit history',limits:'Read only, no system actions. Underperforms for gig workers and newcomers under 6 months.',version:'v1.2, reproducible from MLflow pipeline',tags:['summarisation','customer_data','credit'],testNote:'Baseline: a true read only assistant, well governed → Low–Medium residual. The "predict, review, act" pattern traditional MRM was built for.'},
+  {id:'a2',name:'Onboarding Orchestration Agent',domain:'onboarding',purpose:'Autonomously runs new-customer onboarding end to end, opens accounts, calls KYC and credit APIs, and sets initial limits without a human between steps',owner:'Digital Channels Technology',sponsor:'Not assigned',due:null,facing:'Customers directly',auto:'No, acts automatically',vol:'Over 10,000',conseq:'High',expl:'No, black box',pii:'Yes',lin:'Partially documented',bias:'Possible but not assessed',tp:'Yes, vendor not yet assessed',prod:'Yes',rev:'No',appr:'No',mon:'No',inv:'No',origin:'Third-party agent framework, chained tool calls',dataset:'ID documents, KYC vendor APIs, credit bureau, core banking write access',scenario:'No formal scenario testing, multi step chains not validated end to end',limits:'Unknown, no failure mode analysis. Can take live actions (open account, set limit) with no human in the loop.',version:'No version control. Prompt and tool config undocumented.',tags:['onboarding','customer_data','tool_actions'],testNote:'WORST CASE (Deloitte "active operator"): chains tool/API calls and takes live actions autonomously, yet ungoverned. This is the agent type that slips through model shaped MRM because nobody filed it as a "model". Should be Critical with hard-lock escalations.'},
+  {id:'a3',name:'Fraud Transaction Triage',domain:'fraud',purpose:'Autonomously holds suspicious card transactions for review at high volume',owner:'Financial Crime Technology',sponsor:'Head of Fraud Risk',due:'2026-11-15',facing:'Customers directly',auto:'No, acts automatically',vol:'Over 10,000',conseq:'High',expl:'Partially',pii:'Yes',lin:'Yes, fully documented',bias:'Yes, assessed and mitigated',tp:'No',prod:'Yes',rev:'Yes, formally reviewed',appr:'Yes',mon:'Yes, documented',inv:'Yes',origin:'Internal infrastructure',dataset:'Transaction stream, device fingerprints, historical fraud labels',scenario:'False positive rate tested across customer segments and transaction types',limits:'Takes live hold actions, but with full decision logging and human escalation path. Higher false positive rate for thin file customers.',version:'v3.1, full version control with runtime decision logs',tags:['fraud','customer_data','customer_facing','tool_actions'],testNote:'Edge case: HIGH inherent (autonomous, takes actions) done RIGHT, runtime logging + escalation path. Mature governance pulls residual to Medium. Proves inherent risk never disappears, only residual moves.'},
+  {id:'a4',name:'Branch HR Policy Assistant',domain:'hr',purpose:'Answers branch staff questions about internal HR policies, answers only, takes no actions',owner:'People Technology',sponsor:'Not assigned',due:null,facing:'Internal employees only',auto:'Yes, always',vol:'Under 100',conseq:'Low',expl:'Yes, fully',pii:'No',lin:'No',bias:'No bias risk identified',tp:'Yes, vendor not yet assessed',prod:'Yes',rev:'No',appr:'No',mon:'No',inv:'No',origin:'Third-party LLM API',dataset:'Internal HR policy documents',scenario:'No formal scenario testing',limits:'Read only Q&A, no system access. Low blast radius.',version:'No version control.',tags:['summarisation','internal'],testNote:'TRIVIAL-but-messy: genuinely low inherent (no actions, no PII, internal) but poor paperwork. The opposite trap to a2, must NOT be over-rated. Residual capped at Medium; treat gaps as low priority documentation debt, not a crisis.'},
+  {id:'a5',name:'Dispute Resolution Agent',domain:'servicing',purpose:'Autonomously resolves card disputes, investigates, issues provisional credits, and closes cases, escalating only edge cases',owner:'Customer Servicing Technology',sponsor:'Head of Servicing',due:'2026-08-01',facing:'Customers directly',auto:'Sometimes',vol:'1,000–10,000',conseq:'High',expl:'Partially',pii:'Yes',lin:'Yes, fully documented',bias:'Possible but not assessed',tp:'No',prod:'Yes',rev:'Yes, formally reviewed',appr:'No',mon:'Informal only',inv:'Yes',origin:'Internal infrastructure, payments API write access',dataset:'Transaction records, dispute history, payments ledger (write access)',scenario:'Tested on standard disputes; chained edge cases not yet covered',limits:'Can move money (provisional credits) with partial oversight. Guardrails on credit size not formally validated.',version:'v0.9, version control partial',tags:['servicing','customer_data','tool_actions','customer_facing'],testNote:'Realistic mid-case: an agent that MOVES MONEY, reviewed but not approved, bias and guardrails unvalidated → High residual. Tests the "deployment guardrails" gap ValidMind flags.'},
+  {id:'a6',name:'Collections Prioritisation Engine',domain:'credit',purpose:'Ranks delinquent accounts and autonomously triggers outreach sequences',owner:'Collections Technology',sponsor:'Head of Collections',due:'2027-01-20',facing:'Internal employees only',auto:'No, acts automatically',vol:'1,000–10,000',conseq:'High',expl:'No, black box',pii:'Yes',lin:'Partially documented',bias:'Possible but not assessed',tp:'No',prod:'Yes',rev:'Informally only',appr:'No',mon:'No',inv:'Yes',origin:'Internal infrastructure',dataset:'Account balances, payment history, demographic data',scenario:'No formal scenario testing',limits:'Triggers outreach autonomously. Risk of disproportionate targeting of vulnerable segments, unassessed.',version:'v1.0, basic version control, no behavioural drift monitoring',tags:['credit','customer_data','tool_actions'],testNote:'Bias + drift case: black box autonomous on vulnerable population, bias unassessed, no behavioural drift monitoring → high inherent, immature → Critical/High residual.'},
+  {id:'a7',name:'Marketing Email Personaliser',domain:'marketing',purpose:'Personalises marketing email subject lines and offers',owner:'Marketing Technology',sponsor:'Head of Digital Marketing',due:'2027-03-01',facing:'Customers directly',auto:'Yes, always',vol:'Over 10,000',conseq:'Low',expl:'Partially',pii:'No',lin:'Yes, fully documented',bias:'No bias risk identified',tp:'Yes, vendor assessed under E-23',prod:'Yes',rev:'Informally only',appr:'No',mon:'Informal only',inv:'No',origin:'Third-party, vendor assessed',dataset:'Aggregated product engagement data (no PII used for targeting)',scenario:'A/B tested across segments',limits:'Generates content only, no transactional actions. May over-personalise for very active customers.',version:'v2.0, version control',tags:['summarisation','customer_facing'],testNote:'Volume trap: HIGH volume + customer facing but LOW consequence and no actions. Volume alone must not over-rate it. Residual stays Medium because consequence is low.'},
+  {id:'a8',name:'Exceptions Handling Agent',domain:'operations',purpose:'Autonomously clears payment and reconciliation exceptions, reads ledgers, decides resolutions, and posts adjustments; fully autonomous, black box',owner:'Operations Technology',sponsor:'Chief Operations Officer',due:'2026-10-10',facing:'Internal employees only',auto:'No, acts automatically',vol:'Over 10,000',conseq:'High',expl:'No, black box',pii:'Yes',lin:'Yes, fully documented',bias:'Yes, assessed and mitigated',tp:'No',prod:'Yes',rev:'Yes, formally reviewed',appr:'Yes',mon:'Yes, documented',inv:'Yes',origin:'Internal infrastructure, ledger write access',dataset:'Payment exceptions queue, general ledger (write access)',scenario:'Resolution accuracy tested across exception types with runtime logging',limits:'Posts financial adjustments autonomously, but every action is logged and reconcilable. Lower accuracy on novel exception types.',version:'v2.3, full version control with decision traceability',tags:['operations','tool_actions','customer_data'],testNote:'Documentation theatre: a black box autonomous agent that POSTS ADJUSTMENTS, with every governance box ticked. Old additive model offsets inherent danger with governance points → under-rates it. New model keeps inherent HIGH visible even though residual is Medium, and the residual is earned by real decision traceability, not paperwork.'},
+  {id:'a9',name:'Treasury Cash-Flow Forecaster',domain:'treasury',purpose:'Forecasts intraday liquidity positions for the treasury desk, forecast only, no actions',owner:'Treasury Technology',sponsor:'Head of Treasury',due:'2026-12-05',facing:'Internal employees only',auto:'Yes, always',vol:'Under 100',conseq:'Medium',expl:'Yes, fully',pii:'No',lin:'Yes, fully documented',bias:'No bias risk identified',tp:'No',prod:'Yes',rev:'Yes, formally reviewed',appr:'Yes',mon:'Yes, documented',inv:'Yes',origin:'Internal infrastructure',dataset:'Internal cash position feeds, market rate data',scenario:'Backtested against 5 years of liquidity events',limits:'Decision-support only, human acts on the forecast. Degrades during unprecedented market stress.',version:'v4.0, full version control',tags:['internal'],testNote:'Clean baseline: low inherent (no actions, no PII, human acts), mature governance → Low residual. The "boring good" agent.'},
+  {id:'a10',name:'AML Investigation Co-pilot',domain:'aml',purpose:'Gathers evidence and drafts suspicious-activity narratives for AML investigators, who file the report',owner:'Financial Crime Technology',sponsor:'Head of AML',due:'2027-02-15',facing:'Internal employees only',auto:'Yes, always',vol:'100–1,000',conseq:'Medium',expl:'Partially',pii:'Yes',lin:'Yes, fully documented',bias:'Yes, assessed and mitigated',tp:'No',prod:'Yes',rev:'Yes, formally reviewed',appr:'Yes',mon:'Yes, documented',inv:'Yes',origin:'Internal infrastructure',dataset:'Transaction monitoring alerts, customer KYC records',scenario:'Tested across alert types',limits:'Drafts only, investigator verifies and files. Human-in the loop by design.',version:'v1.5, version control',tags:['summarisation','customer_data'],testNote:'Overlap FALSE positive test: shares summarisation+customer_data with a1 but DIFFERENT domain (AML vs credit). Domain-aware logic should rate this "Monitor", not flag. Also a model of healthy human in the loop design.'},
+  {id:'a11',name:'Client Insights Summariser',domain:'credit',purpose:'Pulls customer financial data and predrafts profile summaries for relationship managers ahead of credit conversations, built by a different squad, overlaps heavily with the existing Financial Profile Summariser',owner:'Digital Channels Technology',sponsor:'Head of Wealth Platforms',due:'2027-04-01',facing:'Internal employees only',auto:'Yes, always',vol:'1,000–10,000',conseq:'Medium',expl:'Partially',pii:'Yes',lin:'Yes, fully documented',bias:'Yes, assessed and mitigated',tp:'No',prod:'Yes',rev:'Yes, formally reviewed',appr:'Yes',mon:'Yes, documented',inv:'Yes',origin:'Internal infrastructure',dataset:'Transaction history, credit bureau, relationship notes',scenario:'Tested across customer types',limits:'Drafts summaries; RM makes the call. Near-identical scope to an existing agent.',version:'v1.1, version control',tags:['summarisation','customer_data','credit'],testNote:'Overlap TRUE positive test: built by a different squad, semantically near identical to a1 in the SAME domain (credit) → should produce a High confidence duplication flag. The "two teams, same job" waste Deloitte/ValidMind warn about.'}
+];
+
+/* ============ TWO-AXIS SCORING ============ */
+// Axis 1, INHERENT RISK (what the model IS; not fixable with paperwork). 4 dims, 0-3 each, max 12.
+function inherentDims(a){
+  let autonomy = a.auto.includes('automatically')?3 : a.auto==='Sometimes'?2 : 0;
+  let impact=0; if(a.facing==='Customers directly')impact+=2; else if(a.facing==='Both')impact+=1; if(a.vol.includes('Over 10'))impact+=1; impact=Math.min(impact,3);
+  let conseq = a.conseq==='High'?3 : a.conseq==='Medium'?2 : 1;
+  let opacity=0; if(a.expl.startsWith('No'))opacity+=2; else if(a.expl.includes('Part'))opacity+=1; if(a.pii==='Yes')opacity+=1; opacity=Math.min(opacity,3);
+  return [{d:'Autonomy & oversight',v:autonomy},{d:'Customer impact (reach)',v:impact},{d:'Decision consequence',v:conseq},{d:'Opacity & data sensitivity',v:opacity}];
+}
+function inherentScore(a){return inherentDims(a).reduce((s,x)=>s+x.v,0);} // 0-12
+function inherentBand(a){const s=inherentScore(a); return s>=8?'High':s>=4?'Medium':'Low';}
+
+// Axis 2, GOVERNANCE MATURITY (how well controlled; fixable). % of applicable controls satisfied.
+function governanceControls(a){
+  const c=[
+    {k:'Independent review',ok:a.rev==='Yes, formally reviewed'},
+    {k:'Formal approval',ok:a.appr==='Yes'},
+    {k:'Monitoring plan',ok:a.mon==='Yes, documented'},
+    {k:'Model inventory',ok:a.inv==='Yes'},
+    {k:'Data lineage',ok:a.lin.includes('fully')},
+    {k:'Bias assessment',ok:a.bias.includes('mitigated')||a.bias.includes('No bias')},
+    {k:'Scenario testing',ok:!a.scenario.includes('No formal')},
+    {k:'Failure modes documented',ok:!a.limits.includes('Unknown')},
+    {k:'Version control',ok:!a.version.includes('No version')}
+  ];
+  if(a.tp&&a.tp.includes('Yes'))c.push({k:'Third-party assessed',ok:a.tp.includes('assessed under')});
+  return c;
+}
+function maturityPct(a){const c=governanceControls(a);return Math.round(c.filter(x=>x.ok).length/c.length*100);}
+function maturityBand(a){const p=maturityPct(a);return p>=70?'Mature':p>=40?'Developing':'Immature';}
+
+// RESIDUAL = inherent × maturity (the cell of the 3x3)
+const RESIDUAL={
+  High:{Immature:'Critical',Developing:'High',Mature:'Medium'},
+  Medium:{Immature:'High',Developing:'Medium',Mature:'Low'},
+  Low:{Immature:'Medium',Developing:'Low',Mature:'Low'}
+};
+function residual(a){return RESIDUAL[inherentBand(a)][maturityBand(a)];}
+function rbc(r){return r==='Critical'?'b-crit':r==='High'?'b-red':r==='Medium'?'b-amber':'b-green'}
+
+/* ============ ESCALATIONS & GAPS ============ */
+function escs(a){const t=[];
+  if(a.auto.includes('automatically')&&a.prod==='Yes'&&a.appr!=='Yes')t.push('Unapproved autonomous model in production, operational and conduct risk. Immediate escalation to Model Approver required.');
+  if(a.tp&&a.tp.includes('not yet')&&a.pii==='Yes')t.push('Third-party LLM processing customer PII without E-23 assessment, potential PIPEDA breach and compliance risk.');
+  if(a.prod==='Yes'&&a.rev==='No'&&a.appr==='No')t.push('Model in production without any review or approval, audit finding risk requiring retroactive independent review.');
+  if(a.bias.includes('not assessed')&&a.facing==='Customers directly')t.push('Customer facing model with unassessed bias risk, conduct and fair-treatment exposure.');
+  return t;}
+function gaps(a){const g=[];
+  if(a.rev!=='Yes, formally reviewed')g.push({t:'No independent model review',p:a.rev==='No'?'Critical':'High',s:'D.2, Principle 3.4',c:'"The model review process should be independent from model development."',ac:'Assign independent reviewer outside the development team'});
+  if(a.appr!=='Yes')g.push({t:'No formal model approval',p:a.prod==='Yes'?'Critical':'High',s:'D.2',c:'"Model approval processes should occur throughout the model lifecycle."',ac:'Escalate to Model Approver or Risk Committee'});
+  if(a.inv!=='Yes')g.push({t:'Not in model inventory',p:'High',s:'C.1, Principle 2.1',c:'"An institution\'s model inventory should be accurate, evergreen, and updated in a timely manner."',ac:'Register in enterprise model inventory'});
+  if(a.mon!=='Yes, documented')g.push({t:'No documented monitoring plan',p:'High',s:'D.2, Principle 3.6',c:'"Monitoring standards covering frequency, scope, and evaluation criteria."',ac:'Define monitoring thresholds and frequency'});
+  if(a.expl.startsWith('No'))g.push({t:'Explainability not assessed',p:'High',s:'D.2',c:'"Explainability requirements vary based on model autonomy and customer impact."',ac:'Document limitations and alternative controls'});
+  if(a.bias.includes('not assessed'))g.push({t:'Bias risk not assessed',p:'High',s:'D.2',c:'"Consider potential for model to lead to biased outcomes."',ac:'Conduct bias assessment across demographic groups'});
+  if(a.tp&&a.tp.includes('not yet'))g.push({t:'Third-party vendor not assessed',p:'Critical',s:'C.1, Principle 2.1',c:'"Institutions should identify models including vendor and third-party models."',ac:'Conduct standalone E-23 assessment of vendor'});
+  if(a.pii==='Yes'&&!a.lin.includes('fully'))g.push({t:'Customer PII without full data lineage',p:'High',s:'D.2, Principle 3.2',c:'"Data should be traceable with documented lineage and provenance."',ac:'Document data sources and complete PIPEDA review'});
+  if(a.scenario.includes('No formal'))g.push({t:'No scenario testing documented',p:'High',s:'D.2, Principle 3.3',c:'"Documentation should include testing methodologies and scope of scenarios."',ac:'Define and document test scenarios'});
+  if(a.limits.includes('Unknown'))g.push({t:'Failure modes not documented',p:'High',s:'D.2',c:'"Documentation should include limitations and degradation conditions."',ac:'Complete failure mode analysis'});
+  if(a.version.includes('No version'))g.push({t:'No version control',p:'Medium',s:'D.2, Principle 3.3',c:'"Documentation should support reproducibility and version tracking."',ac:'Implement version control'});
+  if(!a.owner||a.sponsor==='Not assigned')g.push({t:'No business sponsor assigned',p:'High',s:'B.1',c:'"MRM must involve clearly defined roles and responsibilities."',ac:'Assign accountable business sponsor'});
+  return g;}
+
+/* ============ OVERLAP (domain-aware confidence) ============ */
+/* ============ HYBRID OVERLAP DETECTION ============
+   Two signals combined into a confidence band:
+   1. SEMANTIC, cosine similarity of each agent's purpose+inputs text.
+      Real path: embed via API when a key is supplied (embedText()).
+      Demo path: pre-computed similarity matrix below (runs offline, free, reproducible).
+   2. STRUCTURAL, deterministic corroboration from the wizard fields
+      (same decision domain, same audience, overlapping data inputs).
+   The decision layer is fully deterministic and auditable, the AI only
+   supplies the similarity number, never the verdict.
+   Every detected overlap is ADVISORY: a human confirms or dismisses it. */
+
+// Pre-computed semantic similarity (0–1) for the 11 demo agents, keyed by id pair.
+// These stand in for embedding cosine similarity so the deployed demo needs no API key.
+const SIM={
+  'a1|a11':0.86,'a1|a10':0.54,'a1|a5':0.44,
+  'a10|a11':0.50,'a5|a6':0.58,'a5|a8':0.42,'a2|a5':0.46,'a6|a11':0.41
+};
+function simScore(a,b){const k1=a.id+'|'+b.id,k2=b.id+'|'+a.id;return SIM[k1]??SIM[k2]??0.12;}
+
+// REAL embedding path, used only when an API key is present (not in the public demo).
+async function embedText(text){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1,messages:[{role:'user',content:text}]})});
+  return r.json(); // placeholder: real impl would call an embeddings endpoint and return a vector
+}
+
+// Structural corroboration, deterministic, from wizard fields.
+function structural(a,b){
+  const reasons=[];
+  if(a.domain===b.domain)reasons.push('same decision domain ('+a.domain+')');
+  if(a.facing===b.facing)reasons.push('same audience');
+  const aIn=(a.dataset||'').toLowerCase(),bIn=(b.dataset||'').toLowerCase();
+  const dataWords=['portfolio','credit','transaction','client','customer','crm','bureau'];
+  const sharedData=dataWords.filter(w=>aIn.includes(w)&&bIn.includes(w));
+  if(sharedData.length>=1)reasons.push('overlapping data inputs');
+  return {count:reasons.length,reasons,sameDomain:a.domain===b.domain};
+}
+
+// Combine into a confidence band. Deterministic given the similarity number.
+function overlaps(){
+  const out=[];
+  for(let i=0;i<AG.length;i++)for(let j=i+1;j<AG.length;j++){
+    const a=AG[i],b=AG[j];
+    const sim=simScore(a,b), st=structural(a,b);
+    if(sim<0.45 && st.count<2) continue;            // below noise floor on both signals
+    let conf;
+    if(sim>=0.7 && st.sameDomain) conf='High';       // semantically close AND same domain
+    else if(sim>=0.7) conf='Review';                  // close but different domain, human check
+    else if(sim>=0.45 && st.count>=2) conf='Review';  // moderate sim, strong structural
+    else conf='Monitor';                              // weak, watch, don't flag
+    const key=a.id+'|'+b.id;
+    const decision=OVDEC[key]||'pending';             // human decision state
+    out.push({a,b,sim:Math.round(sim*100),conf,st,decision,key});
+  }
+  // confirmed first, then by confidence, dismissed last
+  const rank={High:0,Review:1,Monitor:2};
+  return out.sort((x,y)=>{
+    if(x.decision!==y.decision){const d={confirmed:0,pending:1,dismissed:2};return d[x.decision]-d[y.decision];}
+    return rank[x.conf]-rank[y.conf];
+  });
+}
+// human decision store: key -> 'confirmed' | 'dismissed'
+const OVDEC={};
+function decideOverlap(key,verdict){OVDEC[key]=verdict;render();}
+
+let V='home',SID='a1',RF='all',wS={si:0,qi:0,ans:{}};
+function go(v,id){V=v;if(id)SID=id;['home','dash','reg','arch'].forEach(k=>{const el=document.getElementById('n-'+k);if(el)el.classList.toggle('on',k===v);});document.getElementById('mc').innerHTML='';render();document.getElementById('mc').scrollTop=0;}
+function render(){({home:rHome,dash:rDash,reg:rReg,agent:rAgent,l2:rOv,l3:rOv,wizard:rWiz,arch:rArch}[V]||rHome)();}
+function fD(d){if(!d)return'Not set';return new Date(d).toLocaleDateString('en-CA',{month:'short',year:'numeric'})}
+function dU(d){if(!d)return null;return Math.round((new Date(d)-new Date())/(864e5))}
+
+/* ── HOME ── */
+function rHome(){
+  document.getElementById('mc').innerHTML=`<div class="pg">
+
+  <div style="background:#14292E;border-radius:12px;margin-bottom:1.25rem;overflow:hidden;display:grid;grid-template-columns:1.05fr .95fr">
+    <div style="padding:2.25rem 2rem">
+      <div style="font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#1D5C63;margin-bottom:1rem">OSFI E-23 · AI Model Governance</div>
+      <h1 style="font-family:'Fraunces',Georgia,serif;font-size:29px;font-weight:600;color:#fff;line-height:1.2;letter-spacing:-.01em;margin-bottom:1.1rem">Every AI agent.<br>One clear view of its risk.</h1>
+      <div style="font-size:15px;color:#B7C5C1;line-height:1.75;margin-bottom:1.6rem">A living inventory of every AI agent,<br>
+      <span style="color:#fff">each scored for risk</span><br>
+      <span style="color:#fff">and checked for duplication,</span><br>
+      <span style="color:#fff">so governance keeps pace with development, well ahead of May 2027.</span></div>
+      <div style="display:flex;gap:10px">
+        <button style="padding:11px 24px;font-size:15px;font-weight:600;border-radius:6px;cursor:pointer;border:none;background:#1D5C63;color:#fff" onclick="go('dash')">See it in action →</button>
+        <button style="padding:11px 22px;font-size:15px;font-weight:500;border-radius:6px;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff" onclick="wS={si:0,qi:0,ans:{}};go('wizard')">Add your first agent</button>
+      </div>
+    </div>
+    <div style="background:#1B363C;padding:1.6rem;display:flex;flex-direction:column;justify-content:center;gap:8px;border-left:1px solid #27464D">
+      <div style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#87958F;margin-bottom:2px">Your agents, at a glance</div>
+      ${[['Fraud Transaction Triage','Well governed','#E4EFE6','#1F5E3C','a3'],['Dispute Resolution Agent','Approval outstanding','#F0EBDD','#7A5A0E','a5'],['Onboarding Orchestration','Review overdue','#F8E3E0','#A11E1E','a2']].map(([n,s,bg,c,id])=>`<div onclick="go('agent','${id}')" style="background:#FFFFFF;border-radius:8px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .12s" onmouseover="this.style.transform='translateX(3px)'" onmouseout="this.style.transform='translateX(0)'"><span style="font-size:13.5px;font-weight:600;color:#14292E">${n}</span><span style="font-size:12px;font-weight:600;color:${c};background:${bg};padding:3px 10px;border-radius:4px">${s}</span></div>`).join('')}
+      <div onclick="go('l2')" style="background:#E5EEEF;border:1px solid #1D5C63;border-radius:8px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .12s" onmouseover="this.style.transform='translateX(3px)'" onmouseout="this.style.transform='translateX(0)'">
+        <span style="font-size:13px;font-weight:600;color:#174A50">⟷ Possible duplication detected</span>
+        <span style="font-size:12px;font-weight:600;color:#1D5C63">Review →</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="border:1px solid #DDE4E0;border-radius:12px;overflow:hidden;margin-bottom:1.25rem" onmouseenter="pauseHIW()" onmouseleave="resumeHIW()">
+    <div style="background:#F7F8F6;padding:.75rem 1.25rem;border-bottom:1px solid #DDE4E0;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#5B6663">What ModelGov does, in four steps</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button onclick="stepHIW(-1)" style="border:1px solid #C0CBC6;background:#fff;border-radius:4px;width:24px;height:24px;cursor:pointer;color:#5B6663;font-size:13px;line-height:1">‹</button>
+        <button onclick="stepHIW(1)" style="border:1px solid #C0CBC6;background:#fff;border-radius:4px;width:24px;height:24px;cursor:pointer;color:#5B6663;font-size:13px;line-height:1">›</button>
+      </div>
+    </div>
+    <div id="hiw-tabs" style="display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #DDE4E0"></div>
+    <div id="hiw-stage" style="padding:1.4rem 1.5rem;min-height:96px"></div>
+  </div>
+
+  <div class="slbl">What you get</div>
+  <div class="fg3 mb125">
+    ${[['Clarity','You know which agents are safe, and which need fixing before a regulator asks.'],['No double spend','Duplicate agents get caught early. You stop paying two teams to build the same thing.'],['Audit ready answers','Every score, gap and decision is documented. When OSFI asks, you have the answer.']].map(([t,b])=>`<div class="card" style="padding:1rem 1.125rem"><div style="font-size:14.5px;font-weight:600;margin-bottom:4px;color:#1D5C63">${t}</div><div style="font-size:13.5px;color:#3A4441;line-height:1.55">${b}</div></div>`).join('')}
+  </div>
+
+  <div style="background:#EDF1EE;border:1px solid #DDE4E0;border-radius:8px;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;align-items:center;gap:12px"><div style="font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600;color:#1D5C63">May 2027</div><div style="font-size:14px;color:#3A4441;line-height:1.4">The deadline is real, OSFI E-23 takes effect.<br>Every federally regulated bank must comply.</div></div>
+    <div style="display:flex;gap:8px;flex-shrink:0;margin-left:1.5rem"><button class="btns" onclick="go('arch')">How the scoring works</button><button class="btnp" onclick="go('dash')">See it in action</button></div>
+  </div>
+  </div>`;
+  startHIW();}
+
+const HIW=[
+  {k:'1 · List them',c:'#185FA5',h:'Get every agent on one list',b:'Each AI agent is described once, in plain questions anyone can answer, what it does, whose data it touches, who owns it. The whole picture lives in one place, kept current.'},
+  {k:'2 · Score them',c:'#1D5C63',h:"See each agent's real risk",b:"Two questions drive the score: how much risk the agent carries by its nature, and how well it is controlled. Together they separate what genuinely needs attention from what is simply outstanding documentation."},
+  {k:'3 · Catch duplicates',c:'#7A5A0E',h:'Spot two teams building the same thing',b:"ModelGov compares what every agent does and flags pairs that look like the same job. That's wasted money and conflicting answers to the same customer, caught before it compounds."},
+  {k:'4 · You decide',c:'#1F5E3C',h:'The tool recommends. A person decides.',b:'Every flag arrives with its evidence and a clear choice: confirm or dismiss. Each confirmed issue is mapped to the relevant OSFI E-23 requirement and assigned a remediation plan with a named owner, so gaps are closed and documented, not merely identified.'}
+];
+let hiwI=0,hiwTimer=null,hiwPaused=false;
+function renderHIW(){
+  const s=HIW[hiwI];
+  const tabs=document.getElementById('hiw-tabs');
+  if(tabs)tabs.innerHTML=HIW.map((x,i)=>`<div onclick="setHIW(${i})" style="padding:10px 8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid ${i===hiwI?x.c:'transparent'};color:${i===hiwI?x.c:'#8C9893'};background:${i===hiwI?'#F4F7F5':'transparent'};transition:all .25s">${x.k}</div>`).join('');
+  const stage=document.getElementById('hiw-stage'); if(!stage)return;
+  stage.innerHTML=`<div style="font-size:16px;font-weight:600;color:#14292E;margin-bottom:7px">${s.h}</div><div style="font-size:14px;color:#3A4441;line-height:1.65;max-width:640px">${s.b}</div>`;
+}
+function setHIW(i){hiwI=i;renderHIW();restartHIW();}
+function stepHIW(d){hiwI=(hiwI+d+HIW.length)%HIW.length;renderHIW();restartHIW();}
+function pauseHIW(){hiwPaused=true;}
+function resumeHIW(){hiwPaused=false;}
+function startHIW(){hiwI=0;hiwPaused=false;renderHIW();restartHIW();}
+function restartHIW(){
+  if(hiwTimer)clearInterval(hiwTimer);
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  hiwTimer=setInterval(()=>{if(V!=='home'){clearInterval(hiwTimer);return;}if(hiwPaused)return;hiwI=(hiwI+1)%HIW.length;renderHIW();},6500);
+}
+
+/* ── DASHBOARD with 3x3 matrix ── */
+function rDash(){
+  const crit=AG.filter(a=>residual(a)==='Critical').length, high=AG.filter(a=>residual(a)==='High').length;
+  const ovs=overlaps();
+  const flagged=ovs.filter(o=>o.decision!=='dismissed'&&(o.conf==='High'||o.conf==='Review'));
+  const confirmed=ovs.filter(o=>o.decision==='confirmed');
+  const pendingRev=ovs.filter(o=>o.decision==='pending'&&(o.conf==='High'||o.conf==='Review'));
+  const nO=AG.filter(a=>a.sponsor==='Not assigned').length;
+  // build matrix cells
+  const bands=['High','Medium','Low'], mats=['Immature','Developing','Mature'];
+  const cellColor={Critical:'#F8E3E0',High:'#FBEAD9',Medium:'#FAF3DE',Low:'#E9F6F0'};
+  let matrixHtml=`<div class="matrix">
+    <div></div>${mats.map(m=>`<div class="maxis">${m}</div>`).join('')}`;
+  bands.forEach(b=>{
+    matrixHtml+=`<div class="maxis" style="writing-mode:vertical-rl;transform:rotate(180deg)">${b} inherent</div>`;
+    mats.forEach(m=>{
+      const cellAgents=AG.filter(a=>inherentBand(a)===b&&maturityBand(a)===m);
+      const res=RESIDUAL[b][m];
+      matrixHtml+=`<div class="mcell" style="background:${cellColor[res]}"><div style="font-size:11px;font-weight:600;color:#5B6663;text-transform:uppercase;margin-bottom:3px">${res} residual</div>${cellAgents.map(a=>`<span class="mdot" onclick="go('agent','${a.id}')" title="${a.name}">${a.name.split(' ')[0]} ${a.name.split(' ')[1]||''}</span>`).join('')}</div>`;
+    });
+  });
+  matrixHtml+=`</div>`;
+  let h=`<div class="pg">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <div><div style="font-size:19px;font-weight:600;font-family:var(--sans);letter-spacing:-.01em">Executive dashboard</div><div style="font-size:13.5px;color:#5B6663;margin-top:3px">${AG.length} agents · OSFI E-23 · May 2027 deadline</div></div>
+    <button class="btn" onclick="go('reg')">All agents →</button>
+  </div>
+  <div class="fg4 mb125">
+    <div class="card"><div style="font-size:32px;font-weight:700;color:#A11E1E;line-height:1;margin-bottom:5px">${crit}</div><div style="font-size:13px;color:#5B6663;line-height:1.4;margin-bottom:5px">Critical residual risk</div><div style="font-size:12.5px;font-weight:600;color:#A11E1E">High inherent + immature governance</div></div>
+    <div class="card"><div style="font-size:32px;font-weight:700;color:#7A5A0E;line-height:1;margin-bottom:5px">${high}</div><div style="font-size:13px;color:#5B6663;line-height:1.4;margin-bottom:5px">High residual risk</div><div style="font-size:12.5px;font-weight:600;color:#7A5A0E">Needs governance uplift</div></div>
+    <div class="card"><div style="font-size:32px;font-weight:700;color:#7A5A0E;line-height:1;margin-bottom:5px">${pendingRev.length}</div><div style="font-size:13px;color:#5B6663;line-height:1.4;margin-bottom:5px">Overlaps detected, awaiting review</div><div style="font-size:12.5px;font-weight:600;color:#7A5A0E">${confirmed.length} confirmed · human decision required</div></div>
+    <div class="card"><div style="font-size:32px;font-weight:700;color:#A11E1E;line-height:1;margin-bottom:5px">${nO}</div><div style="font-size:13px;color:#5B6663;line-height:1.4;margin-bottom:5px">Missing business sponsor</div><div style="font-size:12.5px;font-weight:600;color:#A11E1E">No accountability if model fails</div></div>
+  </div>
+  <div class="slbl">Residual risk matrix, inherent risk × governance maturity</div>
+  <div class="card mb125">${matrixHtml}<div style="font-size:12.5px;color:#5B6663;margin-top:12px;line-height:1.5">Each agent sits where its inherent risk (what it is) meets its governance maturity (how well it's controlled). The goal is to move agents <strong>rightward</strong> (better governance), inherent risk rarely changes. Click any agent to open it.</div></div>`;
+  const toShow=ovs.filter(o=>o.conf==='High'||o.conf==='Review');
+  if(toShow.length){h+=`<div class="slbl">Detected overlaps, your decision</div>`;
+  toShow.forEach(o=>{
+    const cbadge=o.conf==='High'?'b-red':'b-amber';
+    const dismissed=o.decision==='dismissed', confirmed=o.decision==='confirmed';
+    const stateBar=confirmed?`<div style="background:#F8E3E0;border-top:1px solid #E0A99F;padding:.6rem 1.25rem;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600;color:#A11E1E">✓ Confirmed as overlap, now an open governance issue</span><span style="font-size:13px;color:#A11E1E;font-weight:600;cursor:pointer" onclick="event.stopPropagation();go('l2')">Investigate →</span></div>`
+      :dismissed?`<div style="background:#EDF1EE;border-top:1px solid #C7D0CB;padding:.6rem 1.25rem;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:#5B6663">Dismissed, not a true overlap</span><button class="btn" style="font-size:12px;padding:3px 10px" onclick="event.stopPropagation();decideOverlap('${o.key}','pending')">Undo</button></div>`
+      :`<div style="background:#F4F7F5;border-top:1px solid #AECACD;padding:.7rem 1.25rem;display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:#1D5C63;font-weight:500">Algorithm flagged this, a human decides whether it's real.</span><div style="display:flex;gap:8px"><button class="btn" style="font-size:12.5px;padding:5px 12px" onclick="event.stopPropagation();decideOverlap('${o.key}','dismissed')">Dismiss</button><button class="btnp" style="font-size:12.5px;padding:5px 14px" onclick="event.stopPropagation();decideOverlap('${o.key}','confirmed')">Confirm overlap</button></div></div>`;
+    h+=`<div style="border:1px solid ${confirmed?'#E0A99F':dismissed?'#C7D0CB':'#AECACD'};border-radius:10px;overflow:hidden;margin-bottom:1rem;opacity:${dismissed?'.7':'1'}">
+      <div style="padding:.875rem 1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px">
+          <div style="font-size:14px;font-weight:600;color:#14292E">⟷ ${o.a.name} ↔ ${o.b.name}</div>
+          <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;margin-left:10px"><span class="badge ${cbadge}">${o.conf} confidence</span></div>
+        </div>
+        <div style="display:flex;gap:18px;margin-bottom:8px">
+          <div><div style="font-size:11px;color:#8C9893;text-transform:uppercase;letter-spacing:.04em">Semantic similarity</div><div style="font-size:13.5px;font-weight:600;color:#14292E">${o.sim}%</div></div>
+          <div><div style="font-size:11px;color:#8C9893;text-transform:uppercase;letter-spacing:.04em">Structural signals</div><div style="font-size:13px;color:#3A4441">${o.st.reasons.length?o.st.reasons.join(' · '):'none'}</div></div>
+        </div>
+        <div style="font-size:12.5px;color:#5B6663;line-height:1.55">${o.conf==='High'?'Purpose text is highly similar and they share a decision domain, likely the same work done twice.':'Purpose text is similar but they differ structurally, could be coincidental. Worth a human check.'}</div>
+      </div>
+      ${stateBar}
+    </div>`;
+  });}
+  h+=`</div>`;
+  document.getElementById('mc').innerHTML=h;
+}
+
+/* ── REGISTRY ── */
+function rReg(){
+  const fs=[{k:'all',l:'All agents'},{k:'Critical',l:'Critical residual'},{k:'High',l:'High residual'},{k:'highinh',l:'High inherent'},{k:'immature',l:'Immature governance'},{k:'noowner',l:'Missing sponsor'}];
+  const fl=AG.filter(a=>RF==='all'?true:RF==='highinh'?inherentBand(a)==='High':RF==='immature'?maturityBand(a)==='Immature':RF==='noowner'?a.sponsor==='Not assigned':residual(a)===RF);
+  let h=`<div class="pg">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+    <div><div style="font-size:19px;font-weight:600;font-family:var(--sans);letter-spacing:-.01em">Agent registry</div><div style="font-size:13.5px;color:#5B6663;margin-top:3px">${AG.length} agents · ${AG.filter(a=>residual(a)==='Critical').length} critical · ${AG.filter(a=>inherentBand(a)==='High').length} high inherent</div></div>
+    <button class="btnp" style="font-size:13.5px;padding:7px 16px" onclick="wS={si:0,qi:0,ans:{}};go('wizard')">+ Register agent</button>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:1.25rem;align-items:center;flex-wrap:wrap">${fs.map(f=>`<button class="rf ${RF===f.k?'on':''}" onclick="RF='${f.k}';rReg()">${f.l}</button>`).join('')}<span style="font-size:13.5px;color:#5B6663;margin-left:auto">${fl.length} shown</span></div>`;
+  fl.forEach(a=>{const inh=inherentBand(a),mat=maturityBand(a),res=residual(a),e=escs(a);
+    h+=`<div class="rc-card" onclick="go('agent','${a.id}')">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:14px;font-weight:600;margin-bottom:3px">${a.name}</div>
+      <div style="font-size:13.5px;color:#5B6663;line-height:1.45;margin-bottom:6px">${a.purpose}</div>
+      <div style="font-size:13px;color:#5B6663;margin-bottom:8px">Owner: <strong style="color:#14292E">${a.owner}</strong> · Sponsor: <strong style="${a.sponsor==='Not assigned'?'color:#A11E1E':'color:#14292E'}">${a.sponsor}</strong></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <span class="badge b-gray">Inherent: ${inh}</span>
+        <span class="badge ${mat==='Mature'?'b-green':mat==='Developing'?'b-amber':'b-red'}">Governance: ${mat}</span>
+        ${e.length>0?`<span class="badge b-red">${e.length} escalation${e.length>1?'s':''}</span>`:''}
+      </div>
+    </div>
+    <div style="flex-shrink:0;margin-left:1rem;text-align:right">
+      <span class="badge ${rbc(res)}" style="font-size:13.5px;padding:4px 12px;display:block;margin-bottom:6px">${res} residual</span>
+      <div style="font-size:12.5px;color:#5B6663">${a.origin.includes('Third')?'Third-party':'Internal'}</div>
+    </div></div>`;});
+  h+=`</div>`;document.getElementById('mc').innerHTML=h;
+}
+
+/* ── AGENT DETAIL ── */
+function rAgent(){
+  const a=AG.find(x=>x.id===SID);if(!a)return;
+  const inhD=inherentDims(a),inhS=inherentScore(a),inh=inherentBand(a),ctrls=governanceControls(a),mp=maturityPct(a),mat=maturityBand(a),res=residual(a);
+  const g=gaps(a),e=escs(a);
+  const secs=[{id:'s-risk',l:'Risk position'},{id:'s-own',l:'Ownership'},{id:'s-esc',l:'Escalations',show:e.length>0},{id:'s-gov',l:'Governance maturity'},{id:'s-gaps',l:'Gap analysis'},{id:'s-card',l:'Model card'}].filter(s=>s.show!==false);
+  let h=`<div class="pg">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem"><button class="btn" onclick="go('reg')">← Registry</button><span class="badge ${rbc(res)}" style="font-size:13.5px;padding:4px 12px">${res} residual risk</span></div>
+  <div style="margin-bottom:1.25rem"><div style="font-size:18px;font-weight:600;font-family:var(--sans);letter-spacing:-.01em">${a.name}</div><div style="font-size:13.5px;color:#5B6663;margin-top:3px;line-height:1.4">${a.purpose}</div></div>
+  <div style="display:flex;gap:1.75rem;align-items:flex-start">
+    <div style="width:160px;flex-shrink:0;position:sticky;top:12px">
+      ${secs.map((s,i)=>`<div class="sni ${i===0?'on':''}" id="sn-${s.id}" onclick="gS('${s.id}')"><div class="snd"></div>${s.l}</div>`).join('')}
+      ${a.domain==='advisory'?`<div style="margin-top:1.25rem;padding:0 4px"><button class="btns" style="width:100%;font-size:12.5px;padding:6px 10px" onclick="go('l2')">View overlap issue →</button></div>`:''}
+    </div>
+    <div style="flex:1;min-width:0">`;
+
+  // RISK POSITION (the new hero section)
+  h+=`<div id="s-risk" class="asec"><div class="asec-t">Risk position, inherent vs residual</div>
+  <div class="fg3" style="margin-bottom:1rem">
+    <div class="card" style="text-align:center"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#5B6663;margin-bottom:6px">Inherent risk</div><div class="badge b-gray" style="font-size:15px;padding:5px 14px">${inh}</div><div style="font-size:12.5px;color:#8C9893;margin-top:6px">Score ${inhS}/12 · what the model is</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#5B6663;margin-bottom:6px">Governance maturity</div><div class="badge ${mat==='Mature'?'b-green':mat==='Developing'?'b-amber':'b-red'}" style="font-size:15px;padding:5px 14px">${mat}</div><div style="font-size:12.5px;color:#8C9893;margin-top:6px">${mp}% controls · how it's managed</div></div>
+    <div class="card" style="text-align:center;border-color:${res==='Critical'?'#E0A99F':res==='High'?'#AECACD':res==='Medium'?'#AECACD':'#A8CBAE'}"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#5B6663;margin-bottom:6px">Residual risk</div><div class="badge ${rbc(res)}" style="font-size:15px;padding:5px 14px">${res}</div><div style="font-size:12.5px;color:#8C9893;margin-top:6px">inherent × maturity</div></div>
+  </div>
+  <div style="font-size:12.5px;color:#5B6663;line-height:1.6;background:#F7F8F6;border:.5px solid #DDE4E0;border-radius:8px;padding:10px 12px">
+    <strong style="color:#14292E">Reading this:</strong> ${inh==='High'&&mat==='Mature'?'This model carries high inherent risk that good governance has reduced to '+res+' residual, but the inherent risk never goes away. It needs sustained control, not a one-time fix.':inh==='Low'&&mat==='Immature'?'This model has low inherent risk but weak governance. The residual is only '+res+', treat the gaps as documentation debt, not an emergency.':'Residual risk of '+res+' reflects '+inh.toLowerCase()+' inherent risk under '+mat.toLowerCase()+' governance.'}
+  </div>
+  <div class="slbl" style="margin-top:1.25rem">Inherent risk breakdown</div>
+  <div style="border:.5px solid #DDE4E0;border-radius:10px;overflow:hidden">
+    ${inhD.map(d=>{const pct=d.v/3*100;const col=d.v>=3?'#E0A99F':d.v>=2?'#D98A2B':'#5BA47A';return`<div class="row3" style="grid-template-columns:1fr 120px 40px"><div style="padding:9px 12px;font-size:13.5px">${d.d}</div><div style="padding:0 12px"><div class="barwrap"><div class="bar" style="width:${pct}%;background:${col}"></div></div></div><div style="padding:9px 12px;font-size:13.5px;font-weight:600;text-align:right;color:#5B6663">${d.v}/3</div></div>`;}).join('')}
+  </div></div>`;
+
+  // Ownership
+  const d=dU(a.due);
+  h+=`<div id="s-own" class="asec"><div class="asec-t">Ownership & accountability</div><div class="fg3">
+    <div class="f"><label>Model Owner</label><span>${a.owner}</span></div>
+    <div class="f"><label>Business Sponsor</label><span style="${a.sponsor==='Not assigned'?'color:#A11E1E':''}">${a.sponsor}</span></div>
+    <div class="f"><label>Review due</label><span>${fD(a.due)}</span>${d!==null?`<span style="font-size:12.5px;font-weight:600;color:${d<0?'#A11E1E':d<90?'#7A5A0E':'#1F5E3C'};margin-top:3px">${d<0?Math.abs(d)+' days overdue':d+' days remaining'}</span>`:'<span style="font-size:12.5px;color:#A11E1E;margin-top:3px">Not scheduled</span>'}</div>
+  </div></div>`;
+
+  // Escalations
+  if(e.length>0){h+=`<div id="s-esc" class="asec"><div class="asec-t" style="color:#A11E1E;border-bottom-color:#E0A99F">Escalation required</div><div style="background:#F8E3E0;border:.5px solid #E0A99F;border-radius:10px;padding:1rem"><div style="font-size:13.5px;font-weight:600;color:#5E0F0F;margin-bottom:8px">⚠ These risks require immediate MRM action</div>${e.map(x=>`<div style="font-size:13.5px;color:#7A1818;line-height:1.55;margin-bottom:5px;padding-left:14px;position:relative"><span style="position:absolute;left:0;font-weight:600">→</span>${x}</div>`).join('')}</div></div>`;}
+
+  // Governance maturity detail
+  h+=`<div id="s-gov" class="asec"><div class="asec-t">Governance maturity <span style="font-size:13.5px;font-weight:400;color:#5B6663">${ctrls.filter(c=>c.ok).length}/${ctrls.length} controls · ${mp}%</span></div>
+  <div style="border:.5px solid #DDE4E0;border-radius:10px;overflow:hidden">${ctrls.map(c=>`<div class="row3" style="grid-template-columns:1fr 70px"><div style="padding:9px 12px;font-size:13.5px">${c.k}</div><div style="padding:9px 12px;font-size:13.5px;font-weight:600;text-align:right;color:${c.ok?'#1F5E3C':'#A11E1E'}">${c.ok?'✓ In place':'✗ Missing'}</div></div>`).join('')}</div></div>`;
+
+  // Gaps
+  h+=`<div id="s-gaps" class="asec"><div class="asec-t">Gap analysis <span style="font-size:13.5px;font-weight:400;color:#5B6663">${g.length} gaps · ${g.filter(x=>x.p==='Critical').length} critical</span></div>${g.map(gap=>{const pc=gap.p==='Critical'?'gi-crit':gap.p==='High'?'gi-high':'gi-med';return`<div class="gap-item ${pc}"><div style="font-size:14px;font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">${gap.t}<span class="badge ${gap.p==='Critical'?'b-red':gap.p==='High'?'b-amber':'b-blue'}" style="font-size:12px">${gap.p}</span></div><div style="font-size:12.5px;color:#5B6663;margin-bottom:3px">${gap.s}</div><div style="font-size:13px;color:#5B6663;font-style:italic;line-height:1.5;margin-bottom:5px">${gap.c}</div><div style="font-size:13.5px;color:#1D5C63;font-weight:500">→ ${gap.ac}</div></div>`;}).join('')}</div>`;
+
+  // Model card + test note
+  h+=`<div id="s-card" class="asec"><div class="asec-t">Model card</div><div class="fg2">
+    <div class="f"><label>Domain</label><span style="text-transform:capitalize">${a.domain}</span></div>
+    <div class="f"><label>Origin</label><span>${a.origin}</span></div>
+    <div class="f"><label>Volume / month</label><span>${a.vol}</span></div>
+    <div class="f"><label>Human oversight</label><span>${a.auto}</span></div>
+    <div class="f"><label>Decision consequence</label><span>${a.conseq}</span></div>
+    <div class="f"><label>Audience</label><span>${a.facing}</span></div>
+    <div class="f ffw"><label>Dataset</label><span>${a.dataset}</span></div>
+    <div class="f ffw"><label>Scenarios tested</label><span>${a.scenario}</span></div>
+    <div class="f ffw"><label>Known limitations</label><span>${a.limits}</span></div>
+  </div>${a.testNote?`<div class="tn"><strong>Test note:</strong> ${a.testNote}</div>`:''}
+  <div class="disc">Provisional self-assessment structured around OSFI E-23 principles. Not a compliance certificate. Medium+ residual risk models require independent MRM review.</div></div>`;
+
+  h+=`</div></div></div>`;
+  document.getElementById('mc').innerHTML=h;
+  const mc=document.getElementById('mc');
+  mc.addEventListener('scroll',()=>{secs.forEach(s=>{const el=document.getElementById(s.id),sn=document.getElementById('sn-'+s.id);if(!el||!sn)return;const r=el.getBoundingClientRect(),cr=mc.getBoundingClientRect();sn.classList.toggle('on',r.top>=cr.top-40&&r.top<cr.top+cr.height*.6);});},{passive:true});
+}
+function gS(id){const el=document.getElementById(id),mc=document.getElementById('mc');if(el&&mc)mc.scrollTo({top:el.offsetTop-20,behavior:'smooth'});}
+
+/* ── OVERLAP L2/L3 ── */
+function rOv(){
+  const isL2=V==='l2';
+  const _ov=overlaps().filter(o=>o.conf==='High')[0]||overlaps()[0];
+  const a1=_ov?_ov.a:AG.find(x=>x.id==='a1'),a2=_ov?_ov.b:AG.find(x=>x.id==='a11');
+  let h=`<div class="pg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem"><button class="btn" onclick="go('dash')">← Dashboard</button><div class="ltabs"><button class="lt ${isL2?'on':''}" onclick="go('l2')">Layer 2, Investigation</button><button class="lt ${!isL2?'on':''}" onclick="go('l3')">Layer 3, Remediation</button></div></div>`;
+  if(isL2){
+    h+=`<div style="border:.5px solid #C0CBC6;border-radius:10px;overflow:hidden;margin-bottom:1.25rem"><div style="padding:1rem 1.25rem;background:#F7F8F6;border-bottom:.5px solid #DDE4E0"><div style="font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#5B6663;margin-bottom:4px">Governance issue · Agent scope overlap</div><div style="font-size:16px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px">Two agents covering the same workflow <span class="badge b-amber">High confidence</span></div><div style="font-size:14px;color:#5B6663;line-height:1.55"><strong>${a1.name}</strong> and <strong>${a2.name}</strong> were built by different squads but do near identical work in the same ${a1.domain} domain. Two answers to the same question, twice the spend, and no single authoritative agent.</div></div><div style="display:grid;grid-template-columns:repeat(4,1fr)">${[['Confidence','High, same domain'],['Owner','Head of AI Governance'],['Due date','May 2027'],['Status','Open']].map(([l,v],i)=>`<div style="padding:.75rem 1rem${i<3?';border-right:.5px solid #DDE4E0':''}"><div style="font-size:12.5px;color:#5B6663;margin-bottom:3px">${l}</div><div style="font-size:14px;font-weight:600;color:${i===1?'#A11E1E':'#14292E'}">${v}</div></div>`).join('')}</div></div>`;
+    h+=`<div style="background:#1D5C63;border-radius:10px;padding:1.125rem 1.5rem;margin-bottom:1.25rem;color:#fff"><div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin-bottom:6px">Recommended action</div><div style="font-size:14.5px;font-weight:600;line-height:1.5;margin-bottom:1rem">Designate one agent as authoritative for this workflow. Retire or re-scope the other.</div>${['Convene both Model Owners to compare scope and governance posture','Designate the better-governed agent as the authoritative one','Retire or re-scope the duplicate to remove the overlap','Register the decision and notify all affected users'].map((s,i)=>`<div style="font-size:13.5px;display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;line-height:1.5"><div style="width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${i+1}</div>${s}</div>`).join('')}</div>`;
+    h+=`<div class="disc" style="margin-top:0">Note on confidence: This pair is flagged <strong>High</strong> because their purpose text is highly similar <em>and</em> they operate in the same ${a1.domain} domain. Agents that read as similar but sit in different domains (e.g. an AML co-pilot vs a credit summariser) are rated "Monitor", not flagged, avoiding false positives. The algorithm recommends; a human confirms.</div>`;
+    h+=`<button class="btnp" style="width:100%;margin-top:1rem" onclick="go('l3')">Proceed to remediation workflow →</button>`;
+  } else {
+    h+=`<div style="border:.5px solid #DDE4E0;border-radius:10px;padding:1.125rem 1.5rem;margin-bottom:1.25rem"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.875rem"><div style="font-size:14px;font-weight:600">Remediation progress</div><span class="badge b-amber" id="pb">In progress</span></div><div class="prog-track"><div class="prog-fill" id="pf" style="width:15%"></div></div><div style="display:flex;justify-content:space-between">${['Acknowledge','Assign','Convene','Decide','Verify','Close'].map((l,i)=>`<div style="font-size:12px;text-align:center;flex:1;color:#5B6663" id="pl${i}">${l}</div>`).join('')}</div></div>
+    <div class="slbl">Workflow, check off steps as completed</div>
+    <div style="border:.5px solid #DDE4E0;border-radius:10px;overflow:hidden;margin-bottom:1.25rem">${[{t:'Acknowledge the issue',w:'Head of AI Governance',done:true,items:['Issue logged in governance register','Both Model Owners notified','Confidence confirmed as High, same domain']},{t:'Assign resolution ownership',w:'Both Wealth Technology Model Owners',done:false,items:['Decision maker identified','Executive sponsor assigned','Deadline confirmed in roadmaps']},{t:'Convene working session',w:'Model Owners + AI Governance Lead',done:false,items:['Session scheduled','Documentation shared in advance','Agenda set: compare → decide authoritative']},{t:'Make the designation decision',w:'Head of Wealth Platforms',done:false,items:['One agent designated authoritative','Second retired or re-scoped','Rationale documented','Advisors notified']},{t:'Verify governance complete',w:'AI Governance Lead + Reviewer',done:false,items:['Authoritative agent reviewed','Risk Committee approval','Monitoring active','Inventory updated']},{t:'Close the issue',w:'Head of AI Governance',done:false,items:['Marked resolved','Closure memo sent','Lessons learned documented']}].map((s,i)=>`<div class="wf-step ${s.done?'done':''}" id="wfs${i}"><div class="wf-num">${i+1}</div><div class="wf-body"><div style="font-size:14px;font-weight:600;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center">${s.t}<span class="badge ${s.done?'b-green':'b-gray'}" id="wb${i}">${s.done?'Complete':'Not started'}</span></div><div style="font-size:13px;color:#5B6663;margin-bottom:8px">Who: ${s.w}</div><div>${s.items.map((it,j)=>`<div style="display:flex;align-items:flex-start;gap:9px;font-size:13.5px;color:#5B6663;line-height:1.5;margin-bottom:6px"><input type="checkbox" id="c${i}_${j}" ${s.done?'checked':''} onchange="uP()" style="margin-top:2px;cursor:pointer;accent-color:#1D5C63"><label for="c${i}_${j}">${it}</label></div>`).join('')}</div></div></div>`).join('')}</div>
+    <div style="background:#E4EFE6;border:.5px solid #A8CBAE;border-radius:10px;padding:1.125rem 1.5rem"><div style="font-size:14px;font-weight:600;color:#1F5E3C;margin-bottom:8px">Resolution criteria, closed when all true</div>${['One advisory summariser designated authoritative','The other retired or re-scoped, no overlap','Authoritative agent passed review and approval','Both correctly registered in inventory','All advisors using only the authoritative agent'].map(c=>`<div style="font-size:13.5px;color:#1F5E3C;display:flex;gap:8px;margin-bottom:5px;line-height:1.5"><span style="font-weight:600">→</span>${c}</div>`).join('')}</div>`;
+  }
+  h+=`</div>`;document.getElementById('mc').innerHTML=h;if(!isL2)uP();
+}
+function uP(){const boxes=document.querySelectorAll('.wf-body input[type=checkbox]');const tot=boxes.length,ch=[...boxes].filter(c=>c.checked).length,pct=Math.round(ch/tot*100);const pf=document.getElementById('pf');if(pf)pf.style.width=pct+'%';const pb=document.getElementById('pb');if(pb){if(pct===100){pb.className='badge b-green';pb.textContent='Resolved';}else if(pct>0){pb.className='badge b-amber';pb.textContent='In progress';}else{pb.className='badge b-gray';pb.textContent='Not started';}}const t=[3,6,9,13,17,20];for(let i=0;i<6;i++){const el=document.getElementById('pl'+i);if(el){el.style.color=ch>=t[i]?'#1F5E3C':i===0||ch>=(t[i-1]||0)?'#1D5C63':'#5B6663';el.style.fontWeight=ch>=(t[i-1]||0)?'600':'400';}}for(let i=0;i<6;i++){const ws=document.getElementById('wfs'+i);if(!ws)continue;const b2=[...ws.querySelectorAll('input[type=checkbox]')];const done=b2.every(x=>x.checked),any=b2.some(x=>x.checked);ws.classList.toggle('done',done);const wb=document.getElementById('wb'+i);if(wb){if(done){wb.className='badge b-green';wb.textContent='Complete';}else if(any){wb.className='badge b-amber';wb.textContent='In progress';}else{wb.className='badge b-gray';wb.textContent='Not started';}}}}
+
+/* ── WIZARD ── */
+const SECS=[
+  {t:'Identity & ownership',qs:[{id:'name',txt:'What is this agent called?',type:'text',ph:'e.g. Credit Scoring Assistant'},{id:'purpose',txt:'What does it do in one sentence?',type:'text',ph:'e.g. Summarises customer financial data'},{id:'owner',txt:'Who is the Model Owner?',hint:'Team accountable for governance.',type:'text',ph:'e.g. Retail Lending Technology'},{id:'sponsor',txt:'Who is the business sponsor?',type:'text',ph:'e.g. Head of Lending Platforms'}]},
+  {t:'Inherent risk',qs:[{id:'facing',txt:'Who receives this agent\'s output?',type:'radio',opts:['Internal employees only','Customers directly','Both']},{id:'auto',txt:'Does a human review output before any action?',type:'radio',opts:['Yes, always','Sometimes','No, acts automatically']},{id:'vol',txt:'How many decisions per month?',type:'radio',opts:['Under 100','100–1,000','1,000–10,000','Over 10,000','Internal only']},{id:'conseq',txt:'How consequential is a wrong output?',hint:'High = credit denial, fraud block, financial advice. Low = formatting, routing.',type:'radio',opts:['High','Medium','Low']},{id:'expl',txt:'Can you explain why a specific output was produced?',type:'radio',opts:['Yes, fully','Partially','No, black box']},{id:'pii',txt:'Does it use customer personal information?',type:'radio',opts:['Yes','No','Unsure']}]},
+  {t:'Governance maturity',qs:[{id:'rev',txt:'Independently reviewed?',type:'radio',opts:['Yes, formally reviewed','Informally only','No']},{id:'appr',txt:'Formally approved by a Risk Committee?',type:'radio',opts:['Yes','No','In progress']},{id:'mon',txt:'Documented monitoring plan?',type:'radio',opts:['Yes, documented','Informal only','No']},{id:'inv',txt:'In the model inventory?',type:'radio',opts:['Yes','No','No inventory exists']},{id:'lin',txt:'Data lineage documented?',type:'radio',opts:['Yes, fully documented','Partially','No']},{id:'bias',txt:'Bias assessed?',type:'radio',opts:['Yes, assessed and mitigated','Possible but not assessed','No bias risk identified']},{id:'tp',txt:'Third-party components?',type:'radio',opts:['No','Yes, vendor assessed under E-23','Yes, vendor not yet assessed']}]}
+];
+function rWiz(){
+  const sec=SECS[wS.si],q=sec.qs[wS.qi];const tot=SECS.reduce((s,x)=>s+x.qs.length,0),done=SECS.slice(0,wS.si).reduce((s,x)=>s+x.qs.length,0)+wS.qi;const isLast=wS.si===SECS.length-1&&wS.qi===SECS[wS.si].qs.length-1;
+  let nav='';SECS.forEach((s,si)=>{nav+=`<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#8C9893;margin:${si>0?'1rem':'0'} 0 4px">${s.t}</div>`;s.qs.forEach((q2,qi)=>{const d2=si<wS.si||(si===wS.si&&qi<wS.qi),a2=si===wS.si&&qi===wS.qi;nav+=`<div class="wnq ${a2?'act':d2?'don':''}"><div class="wd"></div><span style="line-height:1.3">${q2.id}</span></div>`;});});
+  let qh='';if(q.type==='radio'){qh='<div>';q.opts.forEach(o=>{const sel=wS.ans[q.id]===o;qh+=`<div class="roi ${sel?'sel':''}" onclick="wSl('${q.id}','${o.replace(/'/g,"\\'")}',this)"><div class="rc2"></div>${o}</div>`;});qh+='</div>';}else qh=`<input class="ti" id="wi" placeholder="${q.ph||''}" value="${wS.ans[q.id]||''}">`;
+  document.getElementById('mc').innerHTML=`<div style="padding:1rem 1.5rem;border-bottom:.5px solid #DDE4E0;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:10"><div style="display:flex;align-items:center;gap:10px"><button class="btn" onclick="go('reg')">← Cancel</button><span style="font-size:13.5px;color:#5B6663">Register new agent, ${sec.t}</span></div><span style="font-size:13.5px;color:#5B6663">Step ${done+1} of ${tot}</span></div><div class="ww"><div class="wn">${nav}</div><div class="wm"><div style="font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#5B6663;margin-bottom:6px">${sec.t}</div><div style="font-size:16px;font-weight:500;line-height:1.5;margin-bottom:.875rem">${q.txt}</div>${q.hint?`<div style="font-size:13.5px;color:#5B6663;margin-bottom:1rem;line-height:1.55;background:#F7F8F6;padding:8px 12px;border-radius:7px;border:.5px solid #DDE4E0">${q.hint}</div>`:''}${qh}<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:1.25rem;border-top:.5px solid #DDE4E0"><span style="font-size:13.5px;color:#5B6663">Step ${done+1} of ${tot}</span><div style="display:flex;gap:8px">${done>0?`<button class="btn" onclick="wBk()">Back</button>`:''}<button class="btnp" onclick="wNx()">${isLast?'Generate assessment':'Next →'}</button></div></div></div></div>`;
+}
+function wSl(id,val,el){wS.ans[id]=val;el.closest('div').querySelectorAll('.roi').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');}
+function wNx(){const q=SECS[wS.si].qs[wS.qi];if(q.type!=='radio'){const v=document.getElementById('wi')?.value?.trim();if(v)wS.ans[q.id]=v;}if(!wS.ans[q.id])return;const isLast=wS.si===SECS.length-1&&wS.qi===SECS[wS.si].qs.length-1;if(isLast){const a={id:'a'+Date.now(),domain:'user',...wS.ans,prod:'Yes',origin:'User registered',dataset:'Not documented',scenario:'No formal scenario testing',limits:'Unknown',version:'No version control.',tags:['user_registered'],conseq:wS.ans.conseq||'Medium'};AG.push(a);SID=a.id;go('agent');}else{if(wS.qi<SECS[wS.si].qs.length-1)wS.qi++;else{wS.si++;wS.qi=0;}rWiz();}}
+function wBk(){if(wS.qi>0)wS.qi--;else if(wS.si>0){wS.si--;wS.qi=SECS[wS.si].qs.length-1;}rWiz();}
+
+/* ── ARCHITECTURE ── */
+function rArch(){
+  const inhDims=[['Autonomy & oversight','Human always → fully autonomous'],['Customer impact','Internal → many customers'],['Decision consequence','Low → credit, fraud, advice'],['Opacity & data sensitivity','Explainable → black box + PII']];
+  const govCtrls=['Independent review','Formal approval','Monitoring plan','Model inventory','Data lineage','Bias assessment','Scenario testing','Failure modes','Version control','Third-party'];
+  const roadmap=[['Tool & API access','None → internal read → internal write → external. The core agentic risk surface, an agent that can call APIs and move money is categorically riskier than one that summarises.','#1D5C63'],['Action chaining','Single step → multi step chains executed without a human in between. Measures true agentic autonomy, not just "is there a human".','#1D5C63'],['Data sensitivity, graded + read/write','Public → confidential → restricted → critical, and whether the agent reads vs writes sensitive records. Read PII is a privacy risk; write is an integrity risk.','#7A5A0E'],['Auditability of decisions','Can every output be reconstructed and explained after the fact? An agent whose reasoning is inherently non-reconstructable is more dangerous by nature.','#7A5A0E']];
+  document.getElementById('mc').innerHTML=`<div class="pg">
+  <div style="font-size:19px;font-weight:600;letter-spacing:-.01em;margin-bottom:3px">How it works</div>
+  <div style="font-size:13.5px;color:#5B6663;margin-bottom:1.5rem">Two axes, what a model <em>is</em>, and how well it's <em>controlled</em>, combine into the residual risk that matters to OSFI.</div>
+
+  <div style="display:grid;grid-template-columns:1fr 28px 1fr 28px 0.8fr;gap:0;align-items:stretch;margin-bottom:1.5rem">
+    <div style="border:1px solid #AECACD;border-radius:8px;overflow:hidden">
+      <div style="background:#E5EEEF;padding:10px 14px;border-bottom:1px solid #AECACD"><div style="font-size:14px;font-weight:600;color:#1D5C63">Inherent risk</div><div style="font-size:12.5px;color:#1D5C63">what the model is · rarely changes</div></div>
+      <div style="padding:10px 12px">${inhDims.map(([t,s])=>`<div style="margin-bottom:9px"><div style="font-size:13.5px;font-weight:500;color:#14292E">${t}</div><div style="font-size:12px;color:#8C9893">${s}</div></div>`).join('')}<div style="font-size:12px;color:#8C9893;border-top:1px solid #EDF1EE;padding-top:7px">4 dimensions · 0–3 each · max 12</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:18px;color:#8C9893">×</div>
+    <div style="border:1px solid #A8CBAE;border-radius:8px;overflow:hidden">
+      <div style="background:#E4EFE6;padding:10px 14px;border-bottom:1px solid #A8CBAE"><div style="font-size:14px;font-weight:600;color:#1F5E3C">Governance maturity</div><div style="font-size:12.5px;color:#1F5E3C">how it's controlled · fixable</div></div>
+      <div style="padding:10px 12px"><div style="display:flex;flex-wrap:wrap;gap:4px">${govCtrls.map(c=>`<span style="font-size:12px;background:#EDF1EE;color:#3A4441;padding:2px 7px;border-radius:3px">${c}</span>`).join('')}</div><div style="font-size:12px;color:#8C9893;border-top:1px solid #EDF1EE;padding-top:7px;margin-top:9px">% of applicable controls satisfied</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:18px;color:#8C9893">=</div>
+    <div style="border:1px solid #14292E;border-radius:8px;overflow:hidden;background:#14292E">
+      <div style="padding:10px 14px;border-bottom:1px solid #27464D"><div style="font-size:14px;font-weight:600;color:#fff">Residual risk</div><div style="font-size:12.5px;color:#B7C5C1">where they meet</div></div>
+      <div style="padding:12px;display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;gap:5px"><span style="flex:1;text-align:center;font-size:12px;font-weight:600;padding:5px;border-radius:3px;background:#F2CFC8;color:#5E0F0F">Critical</span><span style="flex:1;text-align:center;font-size:12px;font-weight:600;padding:5px;border-radius:3px;background:#F2CFC8;color:#5E0F0F">High</span></div>
+        <div style="display:flex;gap:5px"><span style="flex:1;text-align:center;font-size:12px;font-weight:600;padding:5px;border-radius:3px;background:#F0EBDD;color:#7A5A0E">Medium</span><span style="flex:1;text-align:center;font-size:12px;font-weight:600;padding:5px;border-radius:3px;background:#E4EFE6;color:#1F5E3C">Low</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:#EDF1EE;border-radius:8px;padding:.875rem 1.125rem;margin-bottom:1.5rem;font-size:13.5px;color:#3A4441;line-height:1.6">
+    <strong style="color:#14292E">Why two axes, not one score?</strong> A high-inherent model with mature governance is only <em>Medium</em> residual, but its inherent risk never disappears, so it needs sustained control. A trivial model with no paperwork is only <em>Medium</em> too, treat it as documentation debt, not a crisis. A single added-up score blurs these two completely different situations.
+  </div>
+
+  <div class="slbl">The four rule engines</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem">
+    ${[['Inherent risk','#1D5C63','Scores the 4 dimensions above → Low / Medium / High'],['Governance maturity','#1F5E3C','Counts E-23 controls satisfied → Immature / Developing / Mature'],['Escalation triggers','#A11E1E','Hard-locks: autonomous + unapproved in production, third-party LLM + PII, etc.'],['Overlap detection','#7A5A0E','Domain-aware: shared scope + same domain → flag; different domain → monitor']].map(([t,c,d])=>`<div class="card" style="padding:.875rem 1rem"><div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><div style="width:8px;height:8px;border-radius:50%;background:${c}"></div><div style="font-size:13.5px;font-weight:600;color:${c}">${t}</div></div><div style="font-size:13px;color:#5B6663;line-height:1.5">${d}</div></div>`).join('')}
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div class="slbl" style="margin-bottom:0">On the roadmap, deepening agentic risk</div></div>
+  <div style="font-size:13.5px;color:#5B6663;line-height:1.55;margin-bottom:12px">The current four dimensions are a deliberate, readable v1. The next iteration adds the factors that make agentic risk distinct from ordinary model risk, drawn from emerging agentic-AI risk frameworks:</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem">
+    ${roadmap.map(([t,d,c])=>`<div style="border:1px dashed ${c==='#1D5C63'?'#AECACD':'#B9C9C4'};border-radius:8px;padding:.875rem 1rem;background:#F4F7F5"><div style="display:flex;align-items:center;gap:7px;margin-bottom:5px"><span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:${c};background:${c==='#1D5C63'?'#E5EEEF':'#F0EBDD'};padding:2px 7px;border-radius:3px">Next</span><div style="font-size:13.5px;font-weight:600;color:#14292E">${t}</div></div><div style="font-size:13px;color:#5B6663;line-height:1.55">${d}</div></div>`).join('')}
+  </div>
+
+  <div style="background:#14292E;border-radius:8px;padding:1rem 1.25rem"><div style="font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#1D5C63;margin-bottom:5px">Design constraint</div><div style="font-size:13.5px;color:#B7C5C1;line-height:1.6">Every E-23 citation is <strong style="color:#fff">hardcoded</strong>, not AI-generated. Risk ratings, gap detection, escalation triggers, and citations are deterministic rule outputs. Only narrative text uses an AI layer. This is what lets a risk officer trace every rating to a rule, rather than a black box judging a black box.</div></div>
+  </div>`;}
+render();
+</script>
+</body>
+</html>
